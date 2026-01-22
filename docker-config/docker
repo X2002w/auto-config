@@ -1,0 +1,51 @@
+#!/bin/bash
+# docker and qemu自动下载安装脚本
+# 修改password
+your_password="your_password_here"
+
+# 使用 bash -c 将多条命令合并执行，密码只需输入一次
+echo "$your_password" | sudo -S apt-get updata
+sudo -S apt-get install -y curl 
+
+echo "always install curl, will install docker"
+
+curl_check=$(which curl)
+if [ -z "$curl_check" ]; then
+  echo "curl not found, installing curl..."
+  echo "$your_password" | sudo -S apt-get install -y curl
+else
+  echo "curl is already installed."
+fi
+
+docker_check=$(which docker)
+if [ -z "$docker_check" ]; then
+  echo "docker not found."
+  # 检测 install-docker.sh 是否存在
+  if [ ! -f "install-docker.sh" ]; then
+      echo "install script not found, downloading..."
+      curl -fsSL https://get.docker.com -o install-docker.sh
+  fi
+
+  echo "installing docker..."
+  # 使用阿里云镜像加速安装
+  echo "$your_password" | sudo -S sh install-docker.sh --mirror Aliyun
+else
+  echo "docker is already installed."
+fi
+
+echo "The docker version is [ $(docker --version) ] "
+echo
+echo "the docker all image is:"
+echo "$(sudo docker images)"
+
+
+# 顺便安装docker compose
+# docker-compose-plugin
+docker_compose_check=$(docker compose version)
+if [ -z "$docker_compose_check" ]; then
+  echo "docker compose not found, installing..."
+  echo "$your_password" | sudo -S apt-get install -y docker-compose-plugin
+else
+  echo "$docker_compose_check"
+  echo "docker compose is already installed."
+fi
