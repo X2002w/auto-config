@@ -1,0 +1,121 @@
+#!/bin/bash
+# This script automatically configures i3 window manager for debian systems.
+root_password="200608"
+
+
+# check if gvim is installed
+vim_check=$(which gvim)
+if [ -z "$vim_check" ]; then
+  echo "vim-gtk3 not found, installing vim-gtk3..."
+  echo "$root_password" | sudo -S apt-get install -y vim-gtk3
+else
+  echo "vim-gtk3 already installed."
+fi
+
+echo "Placing .vimrc file..."
+cp ./vimrc ~/.vimrc
+
+# 需要安装curl来下载vim-plug，并且可能插件安装失败需要手动安装
+curl_check=$(which curl)
+if [ -z "$curl_check" ]; then
+  echo "curl not found, installing curl..."
+  echo "$root_password" | sudo -S apt-get install -y curl
+else
+  echo "curl already installed."
+fi
+
+echo "Installing vim-plug..."
+curl -fLo ~/.vim/autoload/plug.vim --create-dirs \
+    https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+echo "Installing vim plugins..."
+vim +PlugInstall +qall
+echo "Vim configuration completed."
+
+# feh for default wallpaper setting in i3
+echo "Setting wallpaper using feh..."
+feh_check=$(which feh)
+if [ -z "$feh_check" ]; then
+  echo "feh not found, installing feh..."
+  echo "$root_password" | sudo -S apt-get install -y feh
+else
+  echo "feh already installed."
+fi
+cp ./bg.jpg ~/bg.jpg
+cp ./fehbg ~/.fehbg
+chmod +x ~/.fehbg
+
+
+
+
+#check compton is installed and place config file
+compton_check=$(which compton)
+if [ -z "$compton_check" ]; then
+  echo "compton not found, installing compton..."
+  echo "$root_password" | sudo -S apt-get install -y compton
+else
+  echo "compton already installed."
+fi
+
+echo "Placing compton config file..."
+cp ./compton.conf ~/.config/compton.conf
+
+
+echo "Placing xinitrc and Xresources file..."
+cp ./xinitrc ~/.xinitrc
+cp ./Xresources ~/.Xresources
+xrdb -merge ~/.Xresources
+
+
+# check the all packages one by one
+echo "$root_password" | sudo -S apt-get update
+packages=("i3" "i3status" "rofi" "i3blocks" "i3lock")
+
+for packages in "${packages[@]}"; do
+  packages_check=$(which $packages)
+  if [ -z "$packages_check" ]; then
+    echo "$packages not found, installing $packages..."
+    echo "$root_password" | sudo -S apt-get install -y $packages
+  else
+    echo "$packages already installed."
+  fi
+done
+echo "All required packages are installed."
+echo
+
+echo "Placing i3 config file..."
+cp -r ./i3 ~/.config/i3
+
+# config ycm - youcompleteme 
+
+#ycm_packages=("python3-dev" "
+
+
+# lm-sensors packages | get all hareware temperature
+lm_sensors_check=$(which compton)
+if [ -z "$lm_sensors_check" ]; then
+  echo " lm_sensors_check not found, installing lm_sensors_check.."
+  echo "$root_password" | sudo -S apt-get install -y lm_sensors 
+else
+  echo "lm_sensors already installed."
+fi
+
+# lm-sensors check hardware
+"$root_password" | sudo -S sensors-detect --auto
+echo "get core and acpi temperature"
+
+
+
+# install docker and docker-compose
+docker_check=$(which docker)
+
+
+docker_compose_check=$(docker compose version)
+find_string="Docker Compose version"
+if [[$docker_compose_check == *$find_string*]]; then
+  echo "docker-compose already installed."
+else
+  echo "docker-compose not found, installing docker-compose..."
+  echo "$root_password" | sudo -S apt-get install -y docker-compose-plugin
+fi
+
+
